@@ -74,7 +74,7 @@ export function flowSvg(rows, { focus, width = 1100 } = {}) {
   const ctag = ({ v, n, text, aria, big }) => {
     const fs = big ? 13 : 12, fw = n.h * 4 / 3, fx = L - 4 - fw, tx = L - 12 - FW, x0 = tx - tw(text, fs) - 6;
     const flag = FLAG[v] ? `<image href="flags/${FLAG[v]}.svg" x="${f(fx)}" y="${f(n.y)}" width="${f(fw)}" height="${n.h}" opacity=".5"/><rect class="flow-flag" x="${f(fx)}" y="${f(n.y)}" width="${f(fw)}" height="${n.h}"/>` : '';
-    return `<g class="flow-tag flow-ctag${big ? ' big' : ''}" tabindex="0" role="button" data-k="c" data-v="${esc(v)}" aria-label="${esc(aria)}"><rect x="${f(x0)}" y="${f(n.y - 3)}" width="${f(L - 2 - x0)}" height="${n.h + 6}" rx="3"/>${flag}<text x="${f(tx)}" y="${f(n.y + n.h / 2 + fs * 0.36)}" font-size="${fs}" text-anchor="end">${esc(text)}</text></g>`;
+    return `<g class="flow-tag flow-ctag${big ? ' big' : ''}" tabindex="0" role="button" data-country="${esc(v)}" data-k="c" data-v="${esc(v)}" aria-label="${esc(aria)}"><rect x="${f(x0)}" y="${f(n.y - 3)}" width="${f(L - 2 - x0)}" height="${n.h + 6}" rx="3"/>${flag}<text x="${f(tx)}" y="${f(n.y + n.h / 2 + fs * 0.36)}" font-size="${fs}" text-anchor="end">${esc(text)}</text></g>`;
   };
   const byC = rows.reduce((o, r) => ((o[r.country] ||= {})[r.status] = (o[r.country][r.status] || 0) + 1, o), {});
   const tags = [
@@ -114,4 +114,5 @@ export function bindFlow(root) {
   const off = (e) => set(e.target.closest?.('.flow-svg'), null);
   root.addEventListener('mouseover', on); root.addEventListener('focusin', on);
   root.addEventListener('mouseout', off); root.addEventListener('focusout', off);
+  root.addEventListener('keydown', (e) => { const t = (e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.flow-ctag'); if (t) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }); // 나라 이름: 자판으로도 상세 화면으로
 }

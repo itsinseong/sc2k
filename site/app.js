@@ -360,7 +360,7 @@ function home() {
 // 규칙 한 줄 그림: 지금 고른 보고서를 한국 후보값으로 판정한 결과(evaluateRule)를 작은 그림과 짧은 글로 보인다. 패널과 설명 페이지가 같이 쓴다
 const GL_W = 124;
 const LADDER = ['합의된 절차', '검토', '검증', '감사'];
-const LEVEL = { agreed_upon_procedures:0, review:1, quarterly_review:1, 'limited assurance':1, attestation:1, examination:2, 'reasonable assurance':3, audit:3 };
+const LEVEL = { agreed_upon_procedures:0, review:1, quarterly_review:1, 'limited assurance':1, attestation:1, examination:2, 'reasonable assurance':2, audit:3 };
 // 한국 기준이 아직 없어(위임 예정, 조사 미완료, 주의) 판정 값이 비어도 보고서 자체 값은 그림으로 보인다
 const RAW = { R01:(r) => r.coverage, R03:(r) => r.treasury_max_maturity_days, R04:(r) => r.repo_max_maturity_days, R05:(r) => bankInfo(r).ratio, R06:(r) => r.reserve_currency, R07:(r) => r.disclosure_cadence_days, R08:(r) => r.attestation?.type, R09:(r) => r.as_of_time, R10:(r) => days(r), R11:(r) => r.circulation_formula_disclosed, R12:(r) => r.custodian_disclosure, R13:(r) => r.redemption_days, R14:(r) => r.interest_paid, R15:(r) => r.management_certification };
 const GL_MAX = { R01:1.2, R03:365, R04:30, R05:1, R07:92, R10:60, R13:10 }; // 기준이 없을 때 눈금 끝
@@ -860,7 +860,7 @@ reportPop.addEventListener('keydown', (e) => {
   const next = [...reportPop.querySelectorAll(`button[data-row="${row}"]`)].filter((x) => !d[1] || Math.sign(x.dataset.col - col) === d[1]).sort((x, y) => Math.abs(x.dataset.col - col) - Math.abs(y.dataset.col - col))[0];
   if (next) { b.tabIndex = -1; next.tabIndex = 0; next.focus(); }
 });
-document.addEventListener('click', (e) => { if (!reportPop.hidden && !e.composedPath().includes(reportPop.parentNode) && !e.target.closest?.('#side [data-tok]')) toggleReportPop(false); }); // 토큰을 누르면 창을 다시 그려 눌린 단추가 떨어져 나가므로 composedPath로 판단
+document.addEventListener('click', (e) => { if (!reportPop.hidden && !e.composedPath().includes(reportPop.parentNode) && !e.target.closest?.('#side [data-tok], [data-jump="report"]')) toggleReportPop(false); }); // 토큰을 누르면 창을 다시 그려 눌린 단추가 떨어져 나가므로 composedPath로 판단
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !reportPop.hidden) { const tok = rpTok; toggleReportPop(false); rpBack(tok); } });
 $('.rail').addEventListener('scroll', () => { if (rpTok) placeBeside($(`#side [data-tok="${rpTok}"]`)); }, { passive: true }); // 사이드바를 굴려도 코인 줄 옆에 붙어 있게
 // 찾기: 나라, 규칙, 보고서. 고르면 그 나라 화면, 그 규칙, 그 보고서로 이동
@@ -946,5 +946,6 @@ document.addEventListener('keydown', (e) => { const d = e.key === 'Escape' && do
 bindSidebar($('#side'));
 bindFlow($('#app'));
 window.addEventListener('hashchange',route);
-window.addEventListener('resize',() => { fitDots(); fitFlow(); fitViz(); });
+let fitTimer = 0;
+window.addEventListener('resize',() => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitDots(); fitFlow(); fitViz(); }, 100); }); // 끄는 동안은 두고 멈춘 뒤 한 번만 다시 그림
 init();

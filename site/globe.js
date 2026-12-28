@@ -199,9 +199,9 @@ export function mountGlobe(el, id) {
   }
   const replay = S.id !== id && !reduced();
   const from = S.rot ? { ...S.rot } : { lon: to.lon - 80, lat: 10, k: to.k * 0.6 };
-  let rot = replay ? from : { ...(S.id === id && S.rot ? S.rot : to) };
+  let rot = replay ? from : { ...(S.id === id && S.rot && !S.tweening ? S.rot : to) }; // 도는 중에 다시 그리면 도착 자리로
   let tweening = replay, t = replay ? 0 : 99, running = false;
-  S.id = id; S.rot = rot;
+  S.id = id; S.rot = rot; S.tweening = replay;
   const pulsing = !!cfg.dot && !reduced();
 
   const render = () => { const ta = t - T_TWEEN; draw(inst, rot, pulsing && ta > 0 && ta < T_PULSE ? ta : -1); };
@@ -213,7 +213,7 @@ export function mountGlobe(el, id) {
     t += Math.min((now - prev) / 1000, 0.05); prev = now;
     if (tweening) {
       if (t < T_TWEEN) { const e = ease(t / T_TWEEN); rot.lon = from.lon + dlon(from.lon, to.lon) * e; rot.lat = from.lat + (to.lat - from.lat) * e; rot.k = from.k * Math.pow(to.k / from.k, e); } // 확대는 로그 보간
-      else { rot.lon = to.lon; rot.lat = to.lat; rot.k = to.k; tweening = false; }
+      else { rot.lon = to.lon; rot.lat = to.lat; rot.k = to.k; tweening = S.tweening = false; }
     }
     render();
     if (t < T_TWEEN + (pulsing ? T_PULSE : 0)) go();
@@ -222,7 +222,7 @@ export function mountGlobe(el, id) {
 
   // 끌기로 회전
   let drag = null;
-  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; tweening = false; canvas.setPointerCapture(e.pointerId); canvas.classList.add('globe-dragging'); });
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; tweening = S.tweening = false; canvas.setPointerCapture(e.pointerId); canvas.classList.add('globe-dragging'); });
   canvas.addEventListener('pointermove', e => {
     if (!drag) return;
     const q = 1 / (RAD * rot.k * canvas.clientWidth); // 확대와 무관하게 포인터를 따라 도는 각도(도/픽셀)
